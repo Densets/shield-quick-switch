@@ -1,0 +1,47 @@
+name: Build & Release APK
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Install apktool 3.0.3
+        run: |
+          sudo curl -fsSL "https://raw.githubusercontent.com/iBotPeaches/Apktool/v3.0.3/scripts/linux/apktool" -o /usr/local/bin/apktool
+          sudo curl -fsSL "https://github.com/iBotPeaches/Apktool/releases/download/v3.0.3/apktool_3.0.3.jar" -o /usr/local/bin/apktool.jar
+          sudo chmod +x /usr/local/bin/apktool
+          apktool --version
+
+      - name: Build and sign QuickSwitch.apk
+        env:
+          VERSION_NAME: "99.1.0-remap"
+        run: |
+          chmod +x build.sh
+          ./build.sh
+          cp build/QuickSwitch.apk "QuickSwitch-${GITHUB_REF_NAME}.apk"
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            build/QuickSwitch.apk
+            QuickSwitch-*.apk
