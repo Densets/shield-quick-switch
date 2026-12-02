@@ -78,7 +78,7 @@ if [[ ! -f "${KEYSTORE}" ]]; then
     -keyalg RSA \
     -keysize 2048 \
     -validity 10000 \
-    -dname "CN=Quick Switch, O=ShieldQuickSwitch, C=SE"
+    -dname "CN=Quick Switch, O=ShieldQuickSwitch"
 fi
 
 echo "6) Signing APK..."
